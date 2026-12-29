@@ -1,0 +1,15 @@
+# 示例保留域名不提供真实岗位。只接入已获授权并会返回完整清单的来源。
+[[feeds]]
+code = "campus"
+label = "校招公开岗位"
+kind = "snapshot"
+url = "https://jobs.example.org/open.json"
+base_s = 600
+ceiling_s = 7200
+
+# 可按需启用一个管理员配置的 Webhook。每个通知渠道仅属于一个租户。
+# [[hooks]]
+# code = "hiring"
+# tenant = "team"
+# url = "https://notify.example.org/roles"
+# token_env = "TEAM_WEBHOOK_TOKEN"
