@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>RoleWatch · 岗位变更</title>
+        <link rel="icon" href="assets/mark.svg" />
+        <link rel="stylesheet" href="assets/site.css" />
+        <script defer src="assets/board.js"></script>
+    </head>
+    <body>
+        <header>
+            <div class="wrap">
+                <div class="brand">
+                    <svg
+                        viewBox="0 0 36 36"
+                        class="mark"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                    >
+                        <rect width="36" height="36" rx="11" fill="#b3edcf" />
+                        <path
+                            d="M7 19s4-8 11-8 11 8 11 8-4 7-11 7-11-7-11-7Z"
+                            fill="none"
+                            stroke="#163d37"
+                            stroke-width="2.7"
+                        />
+                        <circle cx="18" cy="19" r="4" fill="#163d37" />
+                        <circle cx="27" cy="8" r="3" fill="#dc673b" /></svg
+                    ><b>RoleWatch</b>
+                </div>
+                <span class="subtitle">招聘信息监测</span>
+                <div class="push row small" id="live"><i class="light"></i><span>连接中</span></div>
+                <button id="login">访问密钥</button>
+            </div>
+        </header>
+        <main class="wrap">
+            <div class="mast">
+                <div>
+                    <div class="kicker">Job board monitor</div>
+                    <h1>岗位变更</h1>
+                    <div id="subtitle" class="muted">按来源查看职位修订，跟进关注地点和岗位。</div>
+                </div>
+                <div class="actions">
+                    <button id="sources">来源管理</button><button id="step" hidden>推进一轮</button
+                    ><button id="subscribe" class="primary" hidden>＋ 新增订阅</button>
+                </div>
+            </div>
+            <div class="error" role="alert" id="error" hidden></div>
+            <div id="feedback" role="status" hidden></div>
+            <section id="welcome" class="panel" hidden>
+                <div class="symbol">
+                    <svg
+                        viewBox="0 0 36 36"
+                        class="mark"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                    >
+                        <rect width="36" height="36" rx="11" fill="#b3edcf" />
+                        <path
+                            d="M7 19s4-8 11-8 11 8 11 8-4 7-11 7-11-7-11-7Z"
+                            fill="none"
+                            stroke="#163d37"
+                            stroke-width="2.7"
+                        />
+                        <circle cx="18" cy="19" r="4" fill="#163d37" />
+                        <circle cx="27" cy="8" r="3" fill="#dc673b" />
+                    </svg>
+                </div>
+                <h2>从第一份岗位清单开始</h2>
+                <p class="muted">首次检查会建立基线。之后只展示实际发生的变更。</p>
+                <div class="actions">
+                    <button id="sample" class="primary">导入示例与订阅</button
+                    ><button id="follow">关注配置的来源</button>
+                </div>
+                <small id="demoHint"
+                    >演示岗位全部为虚构数据。点击「推进一轮」可以依次观察岗位暂缺、下架和重新开放。</small
+                >
+            </section>
+            <section id="work" hidden>
+                <div class="between toolbar">
+                    <div class="actions">
+                        <select id="source" aria-label="当前来源"></select
+                        ><span class="pill" id="mode"></span>
+                    </div>
+                    <span id="last" class="small muted"></span
+                    ><button class="plain" id="refresh">刷新</button>
+                </div>
+                <section class="cards" id="metrics" aria-label="当前来源统计"></section>
+                <nav id="tabs" class="actions" aria-label="切换视图">
+                    <button data-tab="changes">变更记录</button><button data-tab="roles">全部岗位</button>
+                    <button data-tab="inbox">收件箱 <span id="unread"></span></button
+                    ><button data-tab="rules">订阅规则</button><button data-tab="log">检查日志</button>
+                </nav>
+                <div id="stage" aria-live="polite"></div>
+                <footer>
+                    每个来源独立建立基线。只有连续两份有效的完整清单均缺少同一岗位，才会标记为下架。检查失败不会增加缺失次数。
+                </footer>
+            </section>
+        </main>
+        <dialog id="manage">
+            <div class="between">
+                <h2>来源管理</h2>
+                <button data-close="manage">关闭</button>
+            </div>
+            <p class="muted small">
+                仅可关注部署时配置的公开数据源。暂停后停止后续检查，已保存的版本仍可查阅。
+            </p>
+            <div id="feeds"></div>
+        </dialog>
+        <dialog id="ruleDialog">
+            <form id="newRule">
+                <div class="between">
+                    <h2>新增订阅</h2>
+                    <button type="button" data-close="ruleDialog">取消</button>
+                </div>
+                <label
+                    >订阅名称<input name="label" maxlength="48" placeholder="华东后端实习" required
+                /></label>
+                <label
+                    >任一关键词<input name="keywords" maxlength="160" placeholder="Python, Java, 后端"
+                /></label>
+                <div class="fieldpair">
+                    <label>任一地点<input name="city" maxlength="160" placeholder="上海, 杭州" /></label
+                    ><label
+                        >排除的标题词<input name="exclude" maxlength="160" placeholder="高级, 资深"
+                    /></label>
+                </div>
+                <p class="small muted">用逗号分隔，留空表示不限。修改前或修改后的岗位满足条件都会提醒。</p>
+                <fieldset>
+                    <legend>通知类型</legend>
+                    <div class="actions">
+                        <label><input type="checkbox" name="kind" value="opened" checked />新增</label>
+                        <label><input type="checkbox" name="kind" value="edited" checked />修改</label>
+                        <label><input type="checkbox" name="kind" value="closed" checked />下架</label>
+                        <label><input type="checkbox" name="kind" value="reopened" checked />重开</label>
+                    </div>
+                </fieldset>
+                <label>投递渠道<select name="hook" id="hook"></select></label
+                ><button class="primary" type="submit">保存订阅</button>
+            </form>
+        </dialog>
+        <dialog id="attempts">
+            <div class="between">
+                <h2>通知投递记录</h2>
+                <button data-close="attempts">关闭</button>
+            </div>
+            <div id="delivery"></div>
+        </dialog>
+        <dialog id="auth">
+            <form id="access">
+                <h2>连接服务</h2>
+                <label
+                    >访问密钥<input
+                        type="password"
+                        id="secret"
+                        autocomplete="off"
+                        placeholder="本机免密模式可留空"
+                /></label>
+                <p class="muted small">密钥仅保存在当前页面内存，刷新页面后清除。</p>
+                <div class="actions">
+                    <button type="button" id="cancel">取消</button
+                    ><button type="submit" class="primary push">连接</button>
+                </div>
+            </form>
+        </dialog>
+    </body>
+</html>
