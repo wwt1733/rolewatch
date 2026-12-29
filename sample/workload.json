@@ -1,0 +1,41 @@
+{
+  "scope": "two loopback HTTP endpoints, synthetic board, accelerated polling clock",
+  "database": "PostgreSQL",
+  "contenders_per_round": 12,
+  "outbound_feed_requests": 9,
+  "conditional_requests": 5,
+  "outcomes": [
+    "baseline",
+    "not_modified",
+    "unchanged",
+    "rate_limited",
+    "changed",
+    "empty_snapshot",
+    "suspicious_drop",
+    "changed",
+    "changed"
+  ],
+  "round_ms": [
+    937.0,
+    422.0,
+    672.0,
+    437.0,
+    703.0,
+    438.0,
+    421.0,
+    641.0,
+    641.0
+  ],
+  "versions": {
+    "baseline": 1000,
+    "closed": 10,
+    "edited": 30,
+    "opened": 20,
+    "reopened": 10
+  },
+  "active_at_end": 1020,
+  "notices": 70,
+  "webhook_attempts": 80,
+  "ambiguous_503_after_downstream_commit": 10,
+  "distinct_downstream_writes": 70
+}

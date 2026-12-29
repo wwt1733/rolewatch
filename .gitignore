@@ -1,4 +1,5 @@
 # Data and local credentials
+catalog.toml
 .env
 .env.*
 !.env.example

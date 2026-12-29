@@ -1,0 +1,10 @@
+*
+!requirements.txt
+!requirements-ocr.txt
+!web
+!web/**
+!rolewatch
+!rolewatch/**
+**/__pycache__/**
+**/*.pyc
+**/.env*

@@ -1,0 +1,54 @@
+x-app: &app
+  build: .
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs: ["/tmp:size=64m,mode=1777"]
+  cap_drop: ["ALL"]
+  security_opt: ["no-new-privileges:true"]
+  volumes: ["./catalog.toml:/etc/rolewatch/catalog.toml:ro"]
+  stop_grace_period: 50s
+  depends_on:
+    postgres: {condition: service_healthy}
+x-config: &config
+  DATABASE_URL: postgresql://roles:${POSTGRES_PASSWORD:?run python checks/setup_env.py}@postgres:5432/roles
+  ROLEWATCH_CONFIG: /etc/rolewatch/catalog.toml
+  TEAM_WEBHOOK_TOKEN: ${TEAM_WEBHOOK_TOKEN:-}
+services:
+  api:
+    <<: *app
+    command: ["api"]
+    ports: ["127.0.0.1:8212:8212"]
+    environment:
+      <<: *config
+      BIND_ADDRESS: 0.0.0.0
+      TENANT_KEYS: team=${TENANT_KEY:?missing access key}
+      DEMO: ${DEMO:-1}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://127.0.0.1:8212/ready',timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 18
+  worker:
+    <<: *app
+    command: ["worker"]
+    environment:
+      <<: *config
+      WORKERS: ${WORKERS:-2}
+    mem_limit: 1g
+    pids_limit: 160
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: roles
+      POSTGRES_USER: roles
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run python checks/setup_env.py}
+    volumes: ["database:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U roles -d roles"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+volumes:
+  database:
